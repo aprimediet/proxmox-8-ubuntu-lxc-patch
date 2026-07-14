@@ -1,0 +1,7 @@
+[Unit]
+Description=Auto-inject AppArmor profile for Ubuntu 24+ LXC containers
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pve-lxc-autoconfig.sh

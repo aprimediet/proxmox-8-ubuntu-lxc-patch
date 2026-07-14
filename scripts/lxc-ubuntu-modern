@@ -1,0 +1,33 @@
+# Do not load this file.  Rather, load /etc/apparmor.d/lxc-containers, which
+# will source all profiles under /etc/apparmor.d/lxc
+
+profile lxc-ubuntu-modern flags=(attach_disconnected, complain, mediate_deleted) {
+  #include <abstractions/lxc/container-base>
+  #include <abstractions/lxc/start-container>
+
+  deny /dev/.lxc/proc/** rw,
+  deny /dev/.lxc/sys/** rw,
+  mount fstype=proc -> /var/cache/lxc/**,
+  mount fstype=sysfs -> /var/cache/lxc/**,
+  mount options=(rw,bind),
+  mount fstype=cgroup -> /sys/fs/cgroup/**,
+  mount fstype=cgroup2 -> /sys/fs/cgroup/**,
+
+  # systemd unit sandboxing (resolved, logind, networkd)
+  mount options=(rw,rbind),
+  mount options=(rw,rslave),
+  mount options=(rw,make-rslave),
+  mount options=(rw,make-slave),
+
+  # Ubuntu 26 — systemd credentials (LoadCredential/ImportCredential)
+  mount options=(rw,move),
+  mount options=(rw,move) -> /run/credentials/**,
+  /run/credentials/   rw,
+  /run/credentials/** rw,
+
+  # systemd unit sandboxing namespace
+  mount fstype=proc -> /run/systemd/**,
+  mount fstype=sysfs -> /run/systemd/**,
+  mount options=(rw,nosuid,nodev,noexec) -> /run/systemd/**,
+  pivot_root,
+}

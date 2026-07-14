@@ -1,0 +1,12 @@
+[Unit]
+Description=Watch for new Proxmox LXC container configs
+Documentation=https://www.freedesktop.org/software/systemd/man/systemd.path.html
+
+[Path]
+# Pantau folder ini — trigger setiap ada file .conf baru
+PathChanged=/etc/pve/lxc
+# Minimal delay agar pct selesai menulis file sebelum kita baca
+MakeDirectory=no
+
+[Install]
+WantedBy=multi-user.target
